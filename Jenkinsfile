@@ -1,10 +1,15 @@
 pipeline {
     agent any
-	
+
     tools {
-	jdk 'JAVA_HOME'
-	maven 'M2_HOME'
+        jdk 'JAVA_HOME'
+        maven 'M2_HOME'
     }
+
+    environment {
+        BACKEND_IMAGE = 'anasbensgh10/studentmang-backend'
+    }
+
     stages {
         stage('Checkout Code') {
             steps {
@@ -13,12 +18,46 @@ pipeline {
                     url: 'https://github.com/AnasBenEsghaier/Intro_To_DevOps.git'
             }
         }
-	stage('build & package') {
-		steps {
-			dir('backend'){
-				sh 'mvn clean package -DskipTests'
-			}
-		}
-	}    
+
+        stage('Build & Package Backend') {
+            steps {
+                dir('backend') {
+                    sh 'mvn clean package -DskipTests'
+                }
+            }
+        }
+
+        stage('Docker Build Image') {
+            steps {
+                dir('backend') {
+                    sh 'docker build -t $BACKEND_IMAGE:latest .'
+                }
+            }
+        }
+
+        stage('Docker Push Image') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DH_USER',
+                    passwordVariable: 'DH_PASS'
+                )]) {
+                    sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
+                    sh 'docker push $BACKEND_IMAGE:latest'
+                }
+            }
+        }
+
+        stage('Deploy Backend & MySQL') {
+            steps {
+                sh 'docker compose up -d --remove-orphans'
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker logout || true'
+        }
     }
 }
