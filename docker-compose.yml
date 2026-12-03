@@ -34,17 +34,6 @@ services:
     networks:
       - app-net
 
-  frontend:
-    image: anasbensgh10/studentmang-frontend:latest
-    container_name: frontend-container
-    restart: unless-stopped
-    depends_on:
-      - backend
-    ports:
-      - "4200:80"
-    networks:
-      - app-net
-
 volumes:
   mysql_data:
 
