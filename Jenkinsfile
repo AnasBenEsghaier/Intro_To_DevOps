@@ -42,9 +42,11 @@ pipeline {
                     usernameVariable: 'DH_USER',
                     passwordVariable: 'DH_PASS'
                 )]) {
-                    sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
-                    sh 'docker push $BACKEND_IMAGE:latest'
-                }
+                    sh '''
+                        printf '%s' "$DH_PASS" | docker login -u "$DH_USER" --password-stdin
+                        docker push "$BACKEND_IMAGE:latest"
+                    '''
+		}
             }
         }
 
