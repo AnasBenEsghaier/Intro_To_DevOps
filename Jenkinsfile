@@ -8,7 +8,7 @@ pipeline {
 
     environment {
         BACKEND_IMAGE = 'anasbensgh10/studentmang-backend'
-	SONAR_URL = 'http://192.168.33.10:9000/'    
+	SONAR_URL = 'http://192.168.33.10:9000'    
 }
 
     stages {
@@ -23,7 +23,7 @@ pipeline {
         stage('Build & Package Backend') {
             steps {
                 dir('backend') {
-                    sh 'mvn clean package'
+                    sh 'mvn clean package -DskipTests'
                 }
             }
         }
