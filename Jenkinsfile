@@ -8,7 +8,8 @@ pipeline {
 
     environment {
         BACKEND_IMAGE = 'anasbensgh10/studentmang-backend'
-    }
+	SONAR_URL = 'http://192.168.33.10:9000/'    
+}
 
     stages {
         stage('Checkout Code') {
@@ -22,10 +23,25 @@ pipeline {
         stage('Build & Package Backend') {
             steps {
                 dir('backend') {
-                    sh 'mvn clean package -DskipTests'
+                    sh 'mvn clean package'
                 }
             }
         }
+
+	stage('SonarQube Analysis') {
+        	steps {
+            		withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+                		dir('backend') {
+                    			sh '''
+                        		mvn sonar:sonar \
+                          		-Dsonar.projectKey=studentmang-backend \
+                          		-Dsonar.host.url=$SONAR_URL \
+                          		-Dsonar.token=$SONAR_TOKEN
+                    			'''
+                		}
+            		}
+        	}
+    }	
 
         stage('Docker Build Image') {
             steps {
