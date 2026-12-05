@@ -2,7 +2,7 @@ package tn.esprit.backend.controller;
 
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.backend.entity.Entreprise;
+import tn.esprit.backend.dto.EntrepriseDto;
 import tn.esprit.backend.service.IEntrepriseService;
 
 import java.util.List;
@@ -10,19 +10,18 @@ import java.util.List;
 @RestController
 @RequestMapping("/entreprise")
 @AllArgsConstructor
-@CrossOrigin("*")
 public class EntrepriseController {
 
     IEntrepriseService entrepriseService;
 
     @PostMapping("/add")
-    public Entreprise addEntreprise(@RequestBody Entreprise entreprise) {
-        return entrepriseService.addEntreprise(entreprise);
+    public EntrepriseDto addEntreprise(@RequestBody EntrepriseDto entrepriseDto) {
+        return EntrepriseDto.fromEntity(entrepriseService.addEntreprise(entrepriseDto.toEntity()));
     }
 
     @PutMapping("/update")
-    public Entreprise updateEntreprise(@RequestBody Entreprise entreprise) {
-        return entrepriseService.updateEntreprise(entreprise);
+    public EntrepriseDto updateEntreprise(@RequestBody EntrepriseDto entrepriseDto) {
+        return EntrepriseDto.fromEntity(entrepriseService.updateEntreprise(entrepriseDto.toEntity()));
     }
 
     @DeleteMapping("/delete/{id}")
@@ -31,12 +30,14 @@ public class EntrepriseController {
     }
 
     @GetMapping("/get/{id}")
-    public Entreprise getEntrepriseById(@PathVariable Long id) {
-        return entrepriseService.getEntrepriseById(id);
+    public EntrepriseDto getEntrepriseById(@PathVariable Long id) {
+        return EntrepriseDto.fromEntity(entrepriseService.getEntrepriseById(id));
     }
 
     @GetMapping("/all")
-    public List<Entreprise> getAllEntreprises() {
-        return entrepriseService.getAllEntreprises();
+    public List<EntrepriseDto> getAllEntreprises() {
+        return entrepriseService.getAllEntreprises().stream()
+                .map(EntrepriseDto::fromEntity)
+                .toList();
     }
 }
